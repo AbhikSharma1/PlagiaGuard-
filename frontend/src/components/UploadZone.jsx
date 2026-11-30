@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UploadCloud, FileText, X, Cpu, Zap } from 'lucide-react';
@@ -9,24 +9,23 @@ const SCAN_STEPS = [
   'Extracting text...',
   'Splitting into sentences...',
   'Generating AI embeddings...',
-  'Computing semantic similarity...',
+  'Computing hybrid similarity...',
   'Categorizing matches...',
 ];
 
 function ScanningAnimation() {
   const [stepIdx, setStepIdx] = useState(0);
 
-  // Cycle through steps
-  useState(() => {
+  // Fixed: use useEffect (not useState) so interval is properly cleaned up
+  useEffect(() => {
     const interval = setInterval(() => {
       setStepIdx(i => (i + 1) % SCAN_STEPS.length);
     }, 1200);
     return () => clearInterval(interval);
-  });
+  }, []);
 
   return (
     <div className="flex flex-col items-center gap-5 py-6">
-      {/* Radar animation */}
       <div className="relative w-20 h-20 flex items-center justify-center">
         {[0, 1, 2].map(i => (
           <motion.div
@@ -45,7 +44,6 @@ function ScanningAnimation() {
         <Cpu size={16} className="absolute text-indigo-400" />
       </div>
 
-      {/* Step indicator */}
       <div className="text-center">
         <AnimatePresence mode="wait">
           <motion.p
@@ -59,10 +57,9 @@ function ScanningAnimation() {
             {SCAN_STEPS[stepIdx]}
           </motion.p>
         </AnimatePresence>
-        <p className="text-xs text-slate-500 mt-1">Gemini AI is analyzing your document</p>
+        <p className="text-xs text-slate-500 mt-1">Hybrid AI engine analyzing your document</p>
       </div>
 
-      {/* Progress bar */}
       <div className="w-48 h-1 rounded-full bg-slate-800 overflow-hidden">
         <motion.div
           className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
@@ -140,7 +137,7 @@ export default function UploadZone({ onUploaded }) {
           <p className="text-slate-500 text-sm mt-1">Supports .txt, .pdf, .docx — max 10MB</p>
           <div className="flex items-center justify-center gap-1.5 mt-3">
             <Zap size={11} className="text-indigo-400" />
-            <span className="text-xs text-indigo-400/70">Powered by Gemini Semantic Embeddings</span>
+            <span className="text-xs text-indigo-400/70">Hybrid: Semantic + TF-IDF + Jaccard + N-gram</span>
           </div>
         </motion.div>
       </div>
@@ -170,7 +167,7 @@ export default function UploadZone({ onUploaded }) {
           className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 font-semibold text-white transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20"
         >
           <Cpu size={16} />
-          Analyze with AI
+          Analyze with Hybrid AI
         </motion.button>
       )}
     </div>

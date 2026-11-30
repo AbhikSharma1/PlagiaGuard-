@@ -21,12 +21,14 @@ export function AuthProvider({ children }) {
     const { data } = await api.post('/auth/login', { email, password });
     localStorage.setItem('token', data.token);
     setUser(data.user);
+    return data.user;
   };
 
-  const register = async (name, email, password) => {
-    const { data } = await api.post('/auth/register', { name, email, password });
+  const register = async (name, email, password, role = 'student') => {
+    const { data } = await api.post('/auth/register', { name, email, password, role });
     localStorage.setItem('token', data.token);
     setUser(data.user);
+    return data.user;
   };
 
   const logout = () => {
@@ -34,8 +36,11 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const isAdmin   = user?.role === 'admin';
+  const isTeacher = user?.role === 'teacher' || isAdmin;
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, isTeacher }}>
       {children}
     </AuthContext.Provider>
   );

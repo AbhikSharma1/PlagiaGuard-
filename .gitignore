@@ -8,6 +8,9 @@ node_modules/
 backend/uploads/*
 !backend/uploads/.gitkeep
 
+# Cached ML model weights (all-MiniLM-L6-v2)
+backend/.cache/
+
 # Build output
 frontend/dist/
 
